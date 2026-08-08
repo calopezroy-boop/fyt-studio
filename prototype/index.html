@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FYT Studio — AI-assisted short video editor</title>
+  <meta name="description" content="Turn a script into a polished vertical video storyboard." />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><span class="brand-mark">F</span><div><strong>FYT Studio</strong><small>Local creative workspace</small></div></div>
+    <nav class="steps" aria-label="Workflow">
+      <button class="step active" data-step="script"><b>1</b> Script</button>
+      <span></span><button class="step" data-step="scenes"><b>2</b> Scenes</button>
+      <span></span><button class="step" data-step="voice"><b>3</b> Voice</button>
+      <span></span><button class="step" data-step="export"><b>4</b> Export</button>
+    </nav>
+    <div class="top-actions"><button class="icon-button" aria-label="Undo">↶</button><button class="icon-button" aria-label="Redo">↷</button><button id="exportTop" class="primary small">Export video <span>↗</span></button></div>
+  </header>
+
+  <main class="workspace">
+    <aside class="sidebar">
+      <section>
+        <div class="eyebrow">PROJECT</div>
+        <input class="project-name" value="The Pig War — 1859" aria-label="Project name" />
+        <div class="project-meta"><span>9:16 Vertical</span><span>00:36</span><span>6 scenes</span></div>
+      </section>
+
+      <section>
+        <div class="section-heading"><div><div class="eyebrow">SCRIPT</div><h2>Your story</h2></div><span id="wordCount">75 words</span></div>
+        <textarea id="scriptInput">In 1859, the United States almost went to war with Britain because of a pig.
+
+On San Juan Island, an American farmer found a British-owned pig eating his potatoes—and shot it.
+
+One angry complaint became a military standoff. Soldiers arrived, warships gathered, and both sides prepared for battle.
+
+But commanders refused to fire. For twelve years, the island stayed under peaceful joint occupation.
+
+The only casualty of the Pig War was the pig.</textarea>
+        <button id="generateScenes" class="primary full"><span class="spark">✦</span> Generate scene plan</button>
+        <p class="hint">AI scene planning will be connected later. This prototype creates editable scenes locally.</p>
+      </section>
+
+      <section class="settings">
+        <div class="eyebrow">STYLE</div>
+        <label>Visual direction<select id="visualStyle"><option>Historical documentary</option><option>Cinematic realism</option><option>Bright explainer</option><option>Vintage archive</option></select></label>
+        <label>Caption style<select id="captionStyle"><option>Word highlight</option><option>Bold pop</option><option>Clean subtitle</option><option>Minimal lower-third</option></select></label>
+        <label>Music mood<select id="musicMood"><option>Curious & tense</option><option>Dark mystery</option><option>Epic documentary</option><option>Emotional</option><option>Light & playful</option><option>No music</option></select></label>
+        <div class="music-library"><button id="addMusic">＋ Add music library</button><button id="previewMusic">▶ Preview</button><input id="musicFiles" type="file" accept="audio/*" multiple hidden><small id="musicStatus">No tracks loaded</small></div>
+      </section>
+    </aside>
+
+    <section class="stage">
+      <div class="stage-toolbar">
+        <div><div class="eyebrow">CANVAS</div><h1>Story preview</h1></div>
+        <div class="toolbar-group"><button id="safeZones" class="chip active">Safe zones</button><button class="chip">Fit</button><button class="chip">100%</button></div>
+      </div>
+
+      <div class="canvas-wrap">
+        <div class="phone-canvas" id="phoneCanvas">
+          <div class="grain"></div>
+          <div class="scene-number">SCENE <span id="previewSceneNumber">01</span></div>
+          <div class="preview-art" id="previewArt"><div class="sun"></div><div class="hill hill-one"></div><div class="hill hill-two"></div><div class="flag flag-a"></div><div class="flag flag-b"></div><div class="pig">●</div></div>
+          <div class="hook">THE WAR<br/>STARTED BY <em>A PIG</em></div>
+          <div class="caption" id="previewCaption">In 1859, the United States <mark>almost went to war</mark> with Britain.</div>
+          <div class="safe-frame"></div>
+          <div class="progress"><i id="previewProgress"></i></div>
+        </div>
+        <div class="play-controls"><button id="prevScene">‹</button><button id="playButton" class="play">▶</button><button id="nextScene">›</button><span id="timeDisplay">00:00 / 00:36</span><button id="muteButton">♫</button></div>
+      </div>
+
+      <div class="timeline-panel">
+        <div class="timeline-head"><div><strong>Storyboard</strong><span> Click a scene to preview</span></div><div><button id="addScene">＋ Add scene</button><button>⌘ Timeline</button></div></div>
+        <div class="timeline" id="timeline"></div>
+      </div>
+    </section>
+
+    <aside class="inspector">
+      <div class="inspector-head"><div><div class="eyebrow">SCENE EDITOR</div><h2 id="sceneTitle">Scene 1 · The hook</h2></div><button class="dots">•••</button></div>
+
+      <div class="media-card">
+        <div class="media-preview" id="mediaPreview"><span>ARCHIVE</span><strong id="mediaKeyword">1859 America</strong></div>
+        <div class="media-actions"><button id="replaceMedia">↻ Find clips</button><button id="imageSequence">✦ Flow images</button><button id="uploadMedia">＋ Upload</button></div>
+        <input id="mediaInput" type="file" accept="video/*,image/*" hidden />
+        <p>Videos provided by <a href="https://www.pexels.com" target="_blank" rel="noreferrer">Pexels</a></p>
+      </div>
+
+      <div class="control-block">
+        <div class="control-title"><strong>Scene copy</strong><span id="charCount">87 chars</span></div>
+        <textarea id="sceneCopy">In 1859, the United States almost went to war with Britain because of a pig.</textarea>
+        <label>Search keywords<input id="keywords" value="1859 America, vintage map, British flag" /></label>
+      </div>
+
+      <div class="control-block">
+        <div class="control-title"><strong>Motion</strong><span id="motionLabel">Slow zoom in</span></div>
+        <div class="segmented" id="motionOptions"><button class="active" data-motion="Slow zoom in">Zoom in</button><button data-motion="Slow pan right">Pan</button><button data-motion="Still frame">Still</button></div>
+        <label>Duration <div class="range-row"><input id="durationRange" type="range" min="3" max="12" value="6" /><output id="durationOutput">6.0s</output></div></label>
+      </div>
+
+      <div class="control-block voice-block">
+        <div class="control-title"><strong>Narration</strong><span class="status"><i></i> Ready</span></div>
+        <button id="uploadNarration" class="upload"><span>♬</span><div><strong>Upload narration</strong><small>WAV, MP3 or M4A</small></div><b>Browse</b></button>
+        <input id="audioInput" type="file" accept="audio/*" hidden />
+        <div class="voice-row"><div><span>Live narration</span><select id="browserVoice" aria-label="Narration voice"><option>Loading voices…</option></select></div><button id="voicePreview">▶ Narrate scene</button></div>
+        <div class="kokoro-row"><label>Local Kokoro voice<select id="kokoroVoice"><option value="af_heart">Heart · warm female</option><option value="am_michael">Michael · documentary male</option><option value="am_adam">Adam · deep male</option><option value="af_bella">Bella · expressive female</option><option value="af_nicole">Nicole · calm female</option></select></label><label>Speed<input id="kokoroSpeed" type="number" min="0.7" max="1.3" step="0.05" value="0.95"></label><button id="generateKokoro">✦ Generate WAV</button><button id="generateAllKokoro">✦ Generate all scenes</button><div id="kokoroResult"></div></div>
+        <label>Music ducking <div class="range-row"><input type="range" min="0" max="100" value="72" /><output>72%</output></div></label>
+      </div>
+
+      <button id="renderButton" class="render-button"><span>▶</span><div><strong>Render prototype</strong><small>1080 × 1920 · MP4</small></div><b>⌘ R</b></button>
+    </aside>
+  </main>
+
+  <div class="toast" id="toast"></div>
+  <div class="modal clip-modal" id="clipModal" aria-hidden="true"><div class="clip-picker"><div class="clip-picker-head"><div><div class="eyebrow">PEXELS VIDEO SEARCH</div><h2>Choose a clip for this scene</h2></div><button id="closeClipModal">×</button></div><div class="clip-search"><input id="clipSearchInput" placeholder="Search stock videos"/><button id="searchClips" class="primary">Search</button></div><div id="clipStatus" class="clip-status"></div><div id="clipGrid" class="clip-grid"></div><p class="pexels-credit">Videos provided by <a href="https://www.pexels.com" target="_blank" rel="noreferrer">Pexels</a>. Creator credit is preserved per selected clip.</p></div></div>
+  <div class="modal" id="flowModal" aria-hidden="true"><div class="flow-builder"><div class="clip-picker-head"><div><div class="eyebrow">GOOGLE FLOW HANDOFF</div><h2>Build an image sequence</h2><p>Copy each prompt, generate in Flow, then drag the result back into its slot.</p></div><button id="closeFlowModal">×</button></div><div class="flow-scenes" id="flowScenes"></div><div class="flow-footer"><span id="flowCount">0 of 4 images ready</span><button id="previewSequence" class="primary">Preview sequence</button></div></div></div>
+  <div class="modal" id="renderModal" aria-hidden="true"><div class="modal-card"><button id="closeModal">×</button><div class="render-icon">F</div><h2 id="renderTitle">Preparing your short</h2><p id="renderMessage">Building scenes, captions, narration and motion…</p><div class="render-progress"><i id="renderProgress"></i></div><strong id="renderPercent">0%</strong><small>Prototype only — the next build will connect Remotion + FFmpeg.</small></div></div>
+  <script src="app.js"></script>
+</body>
+</html>
